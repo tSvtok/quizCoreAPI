@@ -6,8 +6,8 @@ services:
     environment:
       PORT: 3000
       MONGODB_URI: mongodb://mongo:27017/quizcore
-      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
-      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-1d}
+      JWT_SECRET: 4996b1f4dc73caac00bf7bd01d74737128ca1a7b633af3fd3241cc9f85959d99
+      JWT_EXPIRES_IN: .env
     depends_on:
       mongo:
         condition: service_healthy
