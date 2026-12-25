@@ -1,4 +1,4 @@
 export enum Role {
-    FORMATEUR = 'FORMATEUR',
-    APPRENANT = 'APPRENANT'
+  FORMATEUR = 'FORMATEUR',
+  APPRENANT = 'APPRENANT',
 }

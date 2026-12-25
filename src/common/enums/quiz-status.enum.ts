@@ -1,5 +1,5 @@
 export enum QuizStatus {
-    BROUILLON = 'BROUILLON',
-    PUBLIE = 'PUBLIE',
-    CLOTURE = 'CLOTURE'
+  BROUILLON = 'BROUILLON',
+  PUBLIE = 'PUBLIE',
+  CLOTURE = 'CLOTURE',
 }
