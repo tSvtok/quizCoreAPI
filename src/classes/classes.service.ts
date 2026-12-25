@@ -62,6 +62,26 @@ export class ClassesService {
     return classe.save();
   }
 
+  async addMember(classId: string, userId: string): Promise<void> {
+    await this.classModel
+      .updateOne(
+        { _id: classId },
+        { $addToSet: { apprenants: new Types.ObjectId(userId) } },
+      )
+      .exec();
+  }
+
+  async findMembers(id: string, user: AuthUser) {
+    await this.findOwnedOrFail(id, user);
+    const classe = await this.classModel
+      .findById(id)
+      .populate('apprenants', 'nom email')
+      .exec();
+    return classe?.apprenants ?? [];
+  }
+
+  
+
   // Reusable by Invitations and Quizzes later
   async findOwnedOrFail(id: string, user: AuthUser): Promise<ClasseDocument> {
     const classe = await this.findOrFail(id);

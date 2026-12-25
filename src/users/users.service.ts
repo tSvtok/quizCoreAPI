@@ -30,7 +30,9 @@ export class UsersService {
       .select('+passwordHash')
       .exec();
   }
-
+  findByEmail(email: string) {
+    return this.userModel.findOne({ email: email.toLowerCase() }).exec();
+  }
   findById(id: string) {
     return this.userModel.findById(id).exec();
   }

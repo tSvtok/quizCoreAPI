@@ -46,4 +46,12 @@ export class ClassesController {
   ) {
     return this.classesService.update(id, user, dto);
   }
+    @Get(':id/members')
+  @Roles(Role.FORMATEUR)
+  findMembers(
+    @Param('id', ParseObjectIdPipe) id: string,
+    @CurrentUser() user: AuthUser,
+  ) {
+    return this.classesService.findMembers(id, user);
+  }
 }
