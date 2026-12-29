@@ -6,6 +6,10 @@ import { InvitationsController } from './invitations.controller';
 import { InvitationsService } from './invitations.service';
 import { Invitation, InvitationSchema } from './schemas/invitation.schema';
 
+/**
+ * InvitationsModule owns internal invitations. It imports ClassesModule
+ * (ownership and membership) and UsersModule (find learner by email).
+ */
 @Module({
   imports: [
     MongooseModule.forFeature([{ name: Invitation.name, schema: InvitationSchema }]),

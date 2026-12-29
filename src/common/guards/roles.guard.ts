@@ -8,6 +8,13 @@ import { Reflector } from '@nestjs/core';
 import { ROLES_KEY } from '../decorators/roles.decorator';
 import { Role } from '../enums/role.enum';
 
+/**
+ * Role guard. Reads the @Roles() metadata of the route and handler,
+ * then checks that the authenticated user has one of the required roles.
+ * Must be used after JwtAuthGuard so that request.user is set.
+ *
+ * @throws ForbiddenException (403) when the role is missing or not allowed
+ */
 @Injectable()
 export class RolesGuard implements CanActivate {
   constructor(private reflector: Reflector) {}

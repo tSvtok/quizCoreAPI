@@ -7,6 +7,10 @@ import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { JwtStrategy } from './jwt.strategy';
 
+/**
+ * AuthModule wires JWT authentication: JwtModule is configured from
+ * JWT_SECRET and JWT_EXPIRES_IN, and JwtStrategy validates Bearer tokens.
+ */
 @Module({
   imports: [
     UsersModule,
