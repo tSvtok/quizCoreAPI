@@ -1,132 +1,263 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# QuizCore API
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+REST API to manage classes, internal invitations, quizzes, attempts and
+grading. Built with **NestJS**, **TypeScript**, **MongoDB** and **Mongoose**.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+This project follows the Sprint 4 brief "QuizCore — API REST de gestion des
+évaluations pédagogiques". The AI assistance challenge (section 10 of the
+brief) is optional and is not implemented.
 
-## Description
+## Features
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+- Two roles: **FORMATEUR** (teacher) and **APPRENANT** (learner).
+- Registration, JWT login, profile (`/auth/me`). Logout is done on the client
+  side by deleting the token.
+- Passwords hashed with bcrypt. JWT guard and role guard on protected routes.
+- Classes owned by a formateur, with a unique generated code and member list.
+- Internal invitations by email: no email, no external link, no token.
+  A learner accepts or refuses in his own space.
+- Quiz workflow: `BROUILLON` → `PUBLIE` → `CLOTURE`.
+  Questions: QCM (single or multiple answer) and EXPLAIN (free text).
+- One single immutable attempt per learner and per quiz.
+- Automatic exact QCM grading (no partial score), manual EXPLAIN grading
+  from 0 to the question maximum, final score and percentage once complete.
+- Validation with DTO, class-validator and a global `ValidationPipe`.
+- Swagger / OpenAPI documentation at `/api`.
+- Demo seed data (`npm run seed`).
 
-## Project setup
+## Documentation
 
-```bash
-$ npm install
-```
+- **Code documentation**: every module, service, controller, schema, DTO,
+  guard and enum has JSDoc comments that describe its role and its business rules.
+- **OpenAPI / Swagger**: start the API and open
+  [http://localhost:3000/api](http://localhost:3000/api).
+- **UML**: class diagram in [docs/classeUML.png](docs/classeUML.png) and
+  use case diagram in [docs/useCaseUML.png](docs/useCaseUML.png).
 
-## Compile and run the project
-
-```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
-```
-
-## Run tests
+## Installation
 
 ```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+npm install
+cp .env.example .env
+# edit .env (MONGODB_URI, JWT_SECRET, ...)
 ```
 
-## Deployment
+Requirements: Node.js 24+, MongoDB 8 (local or Docker).
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+Start MongoDB and the API with Docker:
 
 ```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+JWT_SECRET=change-me docker compose up --build
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+## Environment variables
 
-## Observability
+| Variable | Required | Default | Description |
+| --- | --- | --- | --- |
+| `PORT` | no | `3000` | HTTP port of the API |
+| `MONGODB_URI` | yes | - | MongoDB connection string |
+| `JWT_SECRET` | yes | - | Secret used to sign JWT tokens |
+| `JWT_EXPIRES_IN` | no | `1d` | Token lifetime (e.g. `1d`, `12h`) |
 
-In production applications, observability is essential for understanding how your system behaves, detecting issues early, and maintaining reliable performance.
+`.env` is ignored by git. Only `.env.example` is committed.
 
-[NestJS Observe](https://observe.nestjs.com) automatically instruments your NestJS application, giving you deep visibility into your system with minimal setup:
-
-- **Distributed tracing:** Follow requests across services and understand how they flow through your system.
-- **Waterfall analysis:** Visualize request execution and identify slow operations, bottlenecks, and unexpected delays.
-- **Performance analysis:** Analyze application performance in real time and quickly pinpoint areas that need optimization.
-- **Metrics:** Track key application and infrastructure metrics to understand system health and performance trends.
-- **Logging:** Centralize and correlate logs with traces and other telemetry to make debugging easier.
-- **Error tracking:** Detect errors quickly and investigate their root causes with the surrounding context.
-- **SLA monitoring:** Track service-level objectives and identify when your application is approaching or exceeding defined thresholds.
-- **Alarms and alerts:** Set up alerts for critical errors, performance degradation, SLA violations, and other anomalies so your team can react quickly.
-
-To add it to this project, run this and approve the code it prints at [observe.nestjs.com/link](https://observe.nestjs.com/link) - signing up for free if you have no account:
+## Run
 
 ```bash
-$ npx @nestjs/observe link
+npm run start:dev    # development with watch
+npm run build        # compile to dist/
+npm run start:prod   # run compiled API
 ```
 
-It installs `@nestjs/observe`, wires it into `AppModule` and `main.ts`, and writes the app key and secret into `.env`, which every `nest start` script (`start`, `start:dev`, `start:debug`) then loads. In production, set `OBSERVE_APP_KEY` and `OBSERVE_APP_SECRET` in the environment instead.
-
-Or do it by hand:
+## Seed demo data
 
 ```bash
-$ npm install @nestjs/observe
+npm run seed
 ```
 
-Then follow the [setup guide](https://docs.nestjs.com/observability/sdk) - it takes a single import and an app key.
+The seed is idempotent (it stops if the demo formateur exists). It creates:
 
-The free plan needs no payment details and covers 300,000 events a month. You can also browse the [live demo](https://www.observe-demo.nestjs.com/dashboard) first - the whole dashboard over a busy service's data, with nothing to install.
+| Account | Password | Role | State |
+| --- | --- | --- | --- |
+| `formateur@quizcore.test` | `Password123!` | FORMATEUR | Owns the class |
+| `apprenant@quizcore.test` | `Password123!` | APPRENANT | Member of the class |
+| `apprenant2@quizcore.test` | `Password123!` | APPRENANT | Pending invitation |
+| `apprenant3@quizcore.test` | `Password123!` | APPRENANT | Refused invitation |
 
-## Resources
+It also creates the class **Dev Web 2026**, a published mixed quiz
+(QCM single answer, QCM multiple answers, EXPLAIN) and a draft quiz.
 
-Check out a few resources that may come in handy when working with NestJS:
+## Architecture
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Auto-instrument your application with [NestJS Observe](https://observe.nestjs.com). Distributed tracing, metrics, and logging made easy. Error tracking and performance monitoring for your NestJS applications.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+```
+src/
+├── main.ts                 ValidationPipe, Swagger, bootstrap
+├── app.module.ts           Config, MongoDB connection, module registry
+├── common/                 Enums, guards, decorators, pipes, interfaces
+├── users/                  User schema and UsersService
+├── auth/                   Register, login, JWT strategy
+├── classes/                Classes, unique code, members
+├── invitations/            Internal invitations and answers
+├── quizzes/                Quiz schema, Question schema, publication
+├── questions/              Question CRUD and validation rules
+├── attempts/               Attempt schema, unique submission, my results
+├── grading/                QCM correction, EXPLAIN grading, final score
+└── seed/seed.ts            Demo data script
+```
 
-## Support
+Layers:
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+- **Controllers** handle HTTP requests and Swagger metadata.
+- **Services** hold the business rules and throw HTTP exceptions.
+- **Schemas** (Mongoose) model entities and indexes.
+- **DTO** (class-validator) validate inputs; unknown fields are rejected.
+- **Guards**: `JwtAuthGuard` authenticates, `RolesGuard` checks `@Roles()`.
 
-## Stay in touch
+### Data model
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+| Entity | Main fields | Relations |
+| --- | --- | --- |
+| User | nom, email (unique), passwordHash, role | - |
+| Classe | nom, description, code (unique), formateur, apprenants[] | formateur → User, apprenants → User[] |
+| Invitation | classe, apprenant, statut | classe → Classe, apprenant → User |
+| Quiz | titre, description, statut, classe, formateur, publishedAt | classe → Classe, formateur → User |
+| Question | quiz, enonce, type, points, propositions[], choixMultiple, consignesCorrection | quiz → Quiz |
+| Attempt | quiz, classe, apprenant, reponses[], statut, scoreTotal, scoreMax, pourcentage | quiz → Quiz, classe → Classe, apprenant → User, reponses[].question → Question |
 
-## License
+Indexes:
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+- `User.email` unique.
+- `Classe.code` unique.
+- `Invitation (classe, apprenant)` unique only for status `EN_ATTENTE`
+  (one pending invitation maximum per pair).
+- `Attempt (quiz, apprenant)` unique (one submission maximum per learner and quiz).
+
+## Business rules
+
+- **Accounts**: unique normalized email; bcrypt password hash; role defined by the API.
+- **Classes**: owned by one formateur; a learner can join several classes.
+- **Invitations**: existing learner account only; no duplicate membership;
+  one pending invitation maximum; only the recipient accepts or refuses.
+- **Quiz**: class must belong to the formateur; at least one question before
+  publication; content frozen after publication; closed quiz accepts no submission.
+- **Questions**: points > 0; QCM has at least two distinct propositions and
+  at least one correct proposition; single-answer QCM has exactly one correct
+  proposition; EXPLAIN is free text with optional correction guide.
+- **Attempts**: learner must be a member; quiz must be published; all questions
+  answered; one immutable submission per learner and quiz.
+- **Grading**: QCM points only when the selected set equals the correct set
+  (no partial score); EXPLAIN points between 0 and the question maximum;
+  total and percentage computed when every answer is graded.
+- **Security**: no action on classes, quizzes or results of others; correct
+  answers and correction guides are never sent to a learner before submission.
+  For a published quiz, a learner receives a sanitized version of the questions.
+
+## HTTP errors
+
+| Code | Usage |
+| --- | --- |
+| 400 | Invalid body, invalid id, broken business rule |
+| 401 | Missing or invalid token, bad credentials |
+| 403 | Wrong role, not owner, not member, result not final yet |
+| 404 | Resource not found |
+| 409 | Duplicate (email, class code, pending invitation, attempt), invalid state |
+
+## Endpoints
+
+`Bearer` means the route needs the header `Authorization: Bearer <accessToken>`.
+
+### Auth
+
+| Method | Route | Role | Description |
+| --- | --- | --- | --- |
+| POST | `/auth/register` | public | Create an account, returns a token |
+| POST | `/auth/login` | public | Log in, returns a token |
+| GET | `/auth/me` | Bearer | Get the connected profile |
+
+### Classes
+
+| Method | Route | Role | Description |
+| --- | --- | --- | --- |
+| POST | `/classes` | FORMATEUR | Create a class |
+| GET | `/classes` | Bearer | My classes (owned or joined) |
+| GET | `/classes/:id` | Bearer | One class (owner or member) |
+| PATCH | `/classes/:id` | FORMATEUR owner | Edit nom / description |
+| GET | `/classes/:id/members` | FORMATEUR owner | List members |
+
+### Invitations
+
+| Method | Route | Role | Description |
+| --- | --- | --- | --- |
+| POST | `/classes/:classId/invitations` | FORMATEUR owner | Invite a learner by email |
+| GET | `/classes/:classId/invitations` | FORMATEUR owner | Invitations sent for the class |
+| GET | `/invitations/me` | APPRENANT | My invitations |
+| PATCH | `/invitations/:id/accept` | APPRENANT recipient | Accept and join the class |
+| PATCH | `/invitations/:id/refuse` | APPRENANT recipient | Refuse without joining |
+
+### Quizzes and questions
+
+| Method | Route | Role | Description |
+| --- | --- | --- | --- |
+| POST | `/quizzes` | FORMATEUR owner of the class | Create a draft quiz |
+| GET | `/quizzes` | Bearer | My quizzes / published quizzes of my classes |
+| GET | `/quizzes/:id` | Bearer | Quiz + questions (answers hidden for apprenants) |
+| PATCH | `/quizzes/:id` | FORMATEUR owner | Edit a draft quiz |
+| PATCH | `/quizzes/:id/publish` | FORMATEUR owner | Publish a draft quiz |
+| PATCH | `/quizzes/:id/close` | FORMATEUR owner | Close a published quiz |
+| POST | `/quizzes/:quizId/questions` | FORMATEUR owner | Add a question to a draft quiz |
+| GET | `/quizzes/:quizId/questions` | FORMATEUR owner | List questions with answers |
+| PATCH | `/quizzes/:quizId/questions/:questionId` | FORMATEUR owner | Edit a question |
+| DELETE | `/quizzes/:quizId/questions/:questionId` | FORMATEUR owner | Remove a question |
+
+### Attempts and grading
+
+| Method | Route | Role | Description |
+| --- | --- | --- | --- |
+| POST | `/quizzes/:quizId/attempts` | APPRENANT member | Submit my single attempt |
+| GET | `/attempts/me` | APPRENANT | My finalized results |
+| GET | `/attempts/me/:id` | APPRENANT owner | One finalized result |
+| GET | `/grading/attempts?quizId=&classeId=` | FORMATEUR | Attempts of my classes |
+| GET | `/grading/attempts/:id` | FORMATEUR owner | Attempt detail with answers |
+| PATCH | `/grading/attempts/:attemptId/answers/:answerId` | FORMATEUR owner | Grade one EXPLAIN answer |
+
+## Demo walkthrough
+
+1. Log in as the formateur (or seed the data first).
+2. Create a class: `POST /classes`.
+3. Invite an existing learner: `POST /classes/:classId/invitations` with `{ "email": "apprenant@quizcore.test" }`.
+4. Log in as the learner and accept: `PATCH /invitations/:id/accept`.
+5. As the formateur, create a quiz: `POST /quizzes`, then add questions:
+   - `POST /quizzes/:quizId/questions` with QCM (single and multiple),
+   - `POST /quizzes/:quizId/questions` with EXPLAIN.
+6. Publish: `PATCH /quizzes/:quizId/publish`.
+7. As the learner, read the sanitized quiz: `GET /quizzes/:quizId`, then submit:
+   `POST /quizzes/:quizId/attempts`. QCM answers are graded at once; the
+   attempt stays `EN_ATTENTE_CORRECTION` while an EXPLAIN answer is not graded.
+8. As the formateur, read the attempts: `GET /grading/attempts`, find the answer
+   id in `GET /grading/attempts/:id`, then grade:
+   `PATCH /grading/attempts/:attemptId/answers/:answerId` with `{ "points": 4, "commentaire": "..." }`.
+9. As the learner, read the final result: `GET /attempts/me`.
+
+Example request body for a mixed attempt:
+
+```json
+{
+  "reponses": [
+    { "question": "<qcmSingleId>", "propositionsChoisies": ["<propositionId>"] },
+    { "question": "<qcmMultipleId>", "propositionsChoisies": ["<id1>", "<id2>", "<id3>"] },
+    { "question": "<explainId>", "reponseTexte": "let est réassignable, const ne l'est pas." }
+  ]
+}
+```
+
+## Tests and quality
+
+```bash
+npm run build
+npm run lint
+npm run test
+npm run test:e2e
+```
+
+The e2e test in `test/app.e2e-spec.ts` is the default Nest starter test and
+needs a running MongoDB configured in `.env`.
